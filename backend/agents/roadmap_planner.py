@@ -160,6 +160,9 @@ Return ONLY a valid JSON object matching this exact structure:
             if "top_resources" not in parsed or not parsed["top_resources"]:
                 parsed["top_resources"] = self._generate_fallback_resources(safe_role)
 
+            parsed["roadmap"] = parsed.get("weeks", [])
+            parsed["free_resources"] = parsed.get("top_resources", [])
+
             return parsed
 
         except Exception as e:
@@ -213,13 +216,18 @@ Return ONLY a valid JSON object matching this exact structure:
         match_score = int((len(matched) / max(total_relevant, 1)) * 100) if total_relevant > 0 else 65
         match_score = max(min(match_score, 95), 35) # realistic bounds
 
+        weeks = self._generate_fallback_weeks(target_role, missing)
+        resources = self._generate_fallback_resources(target_role)
+
         return {
             "match_score": match_score,
             "matched_keywords": matched,
             "missing_keywords": missing,
             "match_summary": f"Your profile matches {len(matched)} key requirements for '{target_role}', with {len(missing)} critical missing skill gaps identified.",
-            "weeks": self._generate_fallback_weeks(target_role, missing),
-            "top_resources": self._generate_fallback_resources(target_role)
+            "weeks": weeks,
+            "top_resources": resources,
+            "roadmap": weeks,
+            "free_resources": resources
         }
 
     def _generate_fallback_weeks(self, target_role: str, missing: list = None):

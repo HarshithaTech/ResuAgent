@@ -1,11 +1,6 @@
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, UploadFile, File, HTTPException
 from typing import Optional, List
 from pydantic import BaseModel
-from ..database import get_db
-from ..models.resume import Resume
-from ..models.user import User
-from ..routers.auth import get_current_user
 from ..agents.resume_parser import ResumeParserAgent
 from ..agents.skill_scorer import SkillScoringAgent
 from ..agents.roadmap_planner import RoadmapPlannerAgent
@@ -29,9 +24,7 @@ class RoadmapRequest(BaseModel):
 
 @router.post("/upload")
 async def upload_resume(
-    file: UploadFile = File(...), 
-    current_user: User = Depends(get_current_user), 
-    db: Session = Depends(get_db)
+    file: UploadFile = File(...)
 ):
     filename = (file.filename or "").lower()
     content_type = (file.content_type or "").lower()
@@ -94,19 +87,6 @@ async def upload_resume(
         total_score = sum(s["score"] for s in scored_skills)
         avg_score = total_score / len(scored_skills) if scored_skills else 75.0
         
-        # 6. Save record to DB (safe transaction)
-        try:
-            db_resume = Resume(
-                user_id=current_user.id,
-                file_path=file.filename,
-                resume_score=avg_score
-            )
-            db.add(db_resume)
-            db.commit()
-        except Exception as db_err:
-            print(f"⚠️ DB Commit Warning: {db_err}")
-            db.rollback()
-
         raw_skills = parsed_data.get("skills", [s["name"] for s in scored_skills])
         
         return {
@@ -121,7 +101,7 @@ async def upload_resume(
         import traceback
         error_trace = traceback.format_exc()
         print(f"🔥 UPLOAD ERROR: {e}\n{error_trace}")
-        # Even on critical failure, return parsed fallback so the user never gets an upload failure
+        # Baseline fallback so demo is 100% resilient
         return {
             "message": "Resume parsed with baseline profile",
             "score": 78.0,
@@ -138,8 +118,7 @@ async def upload_resume(
 
 @router.post("/roadmap")
 async def generate_roadmap_post(
-    req: RoadmapRequest,
-    current_user: User = Depends(get_current_user)
+    req: RoadmapRequest
 ):
     skills = req.skills if req.skills else ["Python", "SQL"]
     target_role = req.target_role or "Software Engineer"
@@ -157,8 +136,7 @@ async def generate_roadmap_post(
 @router.get("/roadmap")
 async def get_roadmap(
     target_role: str = "Software Developer", 
-    job_description: str = "",
-    current_user: User = Depends(get_current_user)
+    job_description: str = ""
 ):
     skills = ["Python", "SQL"]
     roadmap = await roadmap_agent.generate_roadmap_with_jd(

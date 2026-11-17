@@ -1,15 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
-from . import models  # Ensure all SQLAlchemy models are registered
-from .routers import auth, resume, admin
-from fastapi import Request
 from fastapi.responses import JSONResponse
+from .routers import resume, admin
 
-# Create tables
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="Agentic Resume Analyzer")
+app = FastAPI(title="ResuAgent API - AI Career Roadmap & Job Description Matcher")
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,13 +13,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
 app.include_router(resume.router)
 app.include_router(admin.router)
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to Agentic Resume Analyzer API"}
+    return {
+        "status": "healthy",
+        "service": "ResuAgent API",
+        "version": "2.0.0",
+        "message": "AI Career Roadmap & Job Description Matcher API is running."
+    }
 
 @app.exception_handler(Exception)
 async def debug_exception_handler(request: Request, exc: Exception):
