@@ -1,73 +1,120 @@
 import React from 'react';
-import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Button } from './Button';
-import { LogOut, LayoutDashboard, User, Trophy } from 'lucide-react';
+import { Compass, Trophy, BarChart3, Sparkles, ArrowRight } from 'lucide-react';
 
 export function Layout() {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
     const location = useLocation();
-
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
     const isActive = (path) => location.pathname === path;
 
     return (
-        <div className="min-h-screen flex flex-col bg-[var(--bg-primary)]">
-            <nav className="bg-[var(--bg-secondary)] border-b border-[var(--border-color)] sticky top-0 z-50">
+        <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#282B29]">
+            {/* Top Navigation */}
+            <nav className="bg-[#F7F6F2]/90 backdrop-blur-md border-b border-[#E8E5DE] sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16">
-                        <div className="flex items-center">
-                            <Link to="/" className="flex-shrink-0 flex items-center font-bold text-2xl bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
-                                ResuAgent
+                    <div className="flex justify-between items-center h-16 sm:h-20">
+                        {/* Brand & Main Links */}
+                        <div className="flex items-center gap-8">
+                            <Link to="/" className="flex items-center gap-2 group">
+                                <span className="font-serif text-2xl font-bold tracking-tight text-[#263D35] group-hover:text-[#1B2C26] transition-colors">
+                                    ResuAgent<span className="text-[#C47D55]">.</span>
+                                </span>
+                                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DCE7DD] text-[#263D35]">
+                                    Career AI
+                                </span>
                             </Link>
-                            {user && (
-                                <div className="hidden md:flex ml-10 items-center space-x-1">
-                                    <Link to={user.role === 'admin' ? '/admin' : '/dashboard'}>
-                                        <Button variant={isActive(user.role === 'admin' ? '/admin' : '/dashboard') ? 'primary' : 'secondary'} className="flex items-center gap-2 text-sm bg-transparent border-0 shadow-none">
-                                            <LayoutDashboard size={18} /> Dashboard
-                                        </Button>
-                                    </Link>
-                                    {user.role === 'student' && (
-                                        <Link to="/leaderboard">
-                                            <Button variant={isActive('/leaderboard') ? 'primary' : 'secondary'} className="flex items-center gap-2 text-sm bg-transparent border-0 shadow-none">
-                                                <Trophy size={18} /> Leaderboard
-                                            </Button>
-                                        </Link>
-                                    )}
-                                </div>
-                            )}
+
+                            <div className="hidden md:flex items-center gap-1">
+                                <Link to="/">
+                                    <button 
+                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                                            isActive('/') 
+                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
+                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
+                                        }`}
+                                    >
+                                        Home
+                                    </button>
+                                </Link>
+                                <Link to="/dashboard">
+                                    <button 
+                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                                            isActive('/dashboard') 
+                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
+                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
+                                        }`}
+                                    >
+                                        <Compass size={15} /> Career Hub
+                                    </button>
+                                </Link>
+                                <Link to="/leaderboard">
+                                    <button 
+                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                                            isActive('/leaderboard') 
+                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
+                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
+                                        }`}
+                                    >
+                                        <Trophy size={15} /> Leaderboard
+                                    </button>
+                                </Link>
+                                <Link to="/admin">
+                                    <button 
+                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                                            isActive('/admin') 
+                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
+                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
+                                        }`}
+                                    >
+                                        <BarChart3 size={15} /> Intelligence Console
+                                    </button>
+                                </Link>
+                            </div>
                         </div>
-                        <div className="flex items-center">
-                            {user ? (
-                                <div className="flex items-center gap-4">
-                                    <span className="text-sm text-[var(--text-secondary)] flex items-center gap-2 hidden sm:flex">
-                                        <User size={18} /> {user.email}
-                                    </span>
-                                    <Button variant="outline" onClick={handleLogout} className="flex items-center gap-2 border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white hover:border-red-500 hover:bg-red-500/10">
-                                        <LogOut size={16} /> <span className="hidden sm:inline">Logout</span>
-                                    </Button>
-                                </div>
-                            ) : (
-                                <div className="flex items-center gap-4">
-                                    <Link to="/login" className="text-[var(--text-secondary)] hover:text-white transition-colors text-sm font-medium">Login</Link>
-                                    <Link to="/register">
-                                        <Button>Get Started</Button>
-                                    </Link>
-                                </div>
-                            )}
+
+                        {/* Direct CTA */}
+                        <div className="flex items-center gap-3">
+                            <Link to="/dashboard">
+                                <Button size="sm" className="hidden sm:inline-flex items-center gap-1.5 bg-[#263D35] text-white hover:bg-[#1B2C26]">
+                                    <Sparkles size={14} className="text-[#DCE7DD]" /> Create Roadmap
+                                </Button>
+                            </Link>
                         </div>
                     </div>
                 </div>
+
+                {/* Mobile Sub-Nav */}
+                <div className="md:hidden flex items-center justify-around py-2 border-t border-[#E8E5DE] bg-[#F7F6F2] text-xs">
+                    <Link to="/" className={`px-2 py-1 ${isActive('/') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Home</Link>
+                    <Link to="/dashboard" className={`px-2 py-1 ${isActive('/dashboard') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Career Hub</Link>
+                    <Link to="/leaderboard" className={`px-2 py-1 ${isActive('/leaderboard') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Leaderboard</Link>
+                    <Link to="/admin" className={`px-2 py-1 ${isActive('/admin') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Console</Link>
+                </div>
             </nav>
 
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Main Content */}
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
                 <Outlet />
             </main>
+
+            {/* Editorial Minimal Footer */}
+            <footer className="border-t border-[#E8E5DE] bg-[#F7F6F2] mt-auto">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#77766F]">
+                    <div className="flex items-center gap-2">
+                        <span className="font-serif font-bold text-[#263D35] text-sm">ResuAgent.</span>
+                        <span>— Intentional career guidance & ATS gap analysis.</span>
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <span>Powered by Groq High-Speed AI</span>
+                        <span>•</span>
+                        <span>Deterministic ATS Scoring</span>
+                        <span>•</span>
+                        <Link to="/dashboard" className="text-[#263D35] hover:underline font-semibold flex items-center gap-1">
+                            Launch Hub <ArrowRight size={12} />
+                        </Link>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 }

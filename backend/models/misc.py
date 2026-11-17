@@ -12,12 +12,3 @@ class Roadmap(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     student = relationship("User", back_populates="roadmaps")
-
-class Event(Base):
-    __tablename__ = "events"
-
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, index=True)
-    skill_focus = Column(String)
-    description = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)

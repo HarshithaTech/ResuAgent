@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import engine, Base
+from . import models  # Ensure all SQLAlchemy models are registered
 from .routers import auth, resume, admin
 from fastapi import Request
 from fastapi.responses import JSONResponse

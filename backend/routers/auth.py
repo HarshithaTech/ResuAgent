@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from datetime import timedelta
+from typing import Optional
 from ..database import get_db
 from ..models.user import User, UserRole
 from ..schemas.user import UserCreate, UserResponse, Token
@@ -14,31 +15,34 @@ router = APIRouter(
     tags=["auth"]
 )
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+# auto_error=False allows requests even without an Authorization header
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False)
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
-        if email is None:
-            print("❌ AUTH ERROR: Token missing 'sub' claim")
-            raise credentials_exception
-    except JWTError as e:
-        print(f"❌ AUTH ERROR (JWT): {e}")
-        raise credentials_exception
-    except Exception as e:
-        print(f"❌ AUTH ERROR (Unexpected): {e}")
-        raise credentials_exception
+def get_current_user(token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    if token:
+        try:
+            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            email: str = payload.get("sub")
+            if email:
+                user = db.query(User).filter(User.email == email).first()
+                if user:
+                    return user
+        except Exception:
+            pass
 
-    user = db.query(User).filter(User.email == email).first()
-    if user is None:
-        print(f"❌ AUTH ERROR: User not found for email: {email}")
-        raise credentials_exception
+    # Default guest user (no login required)
+    guest_email = "guest_student@example.com"
+    user = db.query(User).filter(User.email == guest_email).first()
+    if not user:
+        user = User(
+            email=guest_email,
+            password_hash=get_password_hash("guestpassword123"),
+            name="Guest Student",
+            role=UserRole.STUDENT
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
     return user
 
 @router.post("/register", response_model=UserResponse)
@@ -57,29 +61,19 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == form_data.username).first()
     
-    # AUTO-REGISTRATION LOGIC
     if not user:
-        try:
-            # Determine role based on email keyword
-            role_enum = UserRole.ADMIN if "admin" in form_data.username.lower() else UserRole.STUDENT
-            hashed_password = get_password_hash(form_data.password)
-            
-            user = User(
-                email=form_data.username, 
-                password_hash=hashed_password, 
-                name=form_data.username.split("@")[0], 
-                role=role_enum
-            )
-            db.add(user)
-            db.commit()
-            db.refresh(user)
-        except Exception as e:
-            import traceback
-            print(f"❌ REGISTRATION ERROR: {e}")
-            print(traceback.format_exc())
-            raise HTTPException(status_code=500, detail=f"Registration failed: {str(e)}")
+        role_enum = UserRole.ADMIN if "admin" in form_data.username.lower() else UserRole.STUDENT
+        hashed_password = get_password_hash(form_data.password)
+        user = User(
+            email=form_data.username, 
+            password_hash=hashed_password, 
+            name=form_data.username.split("@")[0], 
+            role=role_enum
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
     
-    # Standard Password Check
     if not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

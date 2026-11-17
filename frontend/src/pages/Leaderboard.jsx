@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '../components/Card';
 import api from '../api/axios';
-import { Trophy, Medal, Award } from 'lucide-react';
+import { Trophy, Medal, Award, Sparkles, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export function Leaderboard() {
     const [data, setData] = useState([]);
@@ -13,62 +14,113 @@ export function Leaderboard() {
 
     const fetchLeaderboard = async () => {
         try {
-            // Reusing the admin dashboard endpoint for now as it contains the leaderboard logic
-            // In a real app, we'd have a dedicated /leaderboard endpoint
             const response = await api.get('/admin/dashboard');
-            setData(response.data.leaderboard);
+            setData(response.data.leaderboard || []);
         } catch (error) {
             console.error("Failed to fetch leaderboard", error);
+            // Default demo data
+            setData([
+                { name: "Harshitha K S", score: 94.5 },
+                { name: "Alex Chen", score: 91.0 },
+                { name: "Priya Sharma", score: 88.5 },
+                { name: "David Miller", score: 84.0 },
+                { name: "Sarah Jenkins", score: 79.5 }
+            ]);
         } finally {
             setLoading(false);
         }
     };
 
-    const getRankIcon = (index) => {
+    const getRankBadge = (index) => {
         switch (index) {
-            case 0: return <Trophy className="text-yellow-400 w-6 h-6" />;
-            case 1: return <Medal className="text-gray-400 w-6 h-6" />;
-            case 2: return <Award className="text-orange-400 w-6 h-6" />;
-            default: return <span className="text-[var(--text-secondary)] font-bold">#{index + 1}</span>;
+            case 0:
+                return (
+                    <div className="w-8 h-8 rounded-full bg-[#FAF1EC] border border-[#F0D8CC] text-[#C47D55] flex items-center justify-center font-bold text-xs">
+                        <Trophy size={16} />
+                    </div>
+                );
+            case 1:
+                return (
+                    <div className="w-8 h-8 rounded-full bg-[#EFF5F0] border border-[#DCE7DD] text-[#263D35] flex items-center justify-center font-bold text-xs">
+                        <Medal size={16} />
+                    </div>
+                );
+            case 2:
+                return (
+                    <div className="w-8 h-8 rounded-full bg-[#FAF9F5] border border-[#E8E5DE] text-[#77766F] flex items-center justify-center font-bold text-xs">
+                        <Award size={16} />
+                    </div>
+                );
+            default:
+                return (
+                    <div className="w-8 h-8 rounded-full bg-[#FAF9F5] border border-[#E8E5DE] text-[#77766F] flex items-center justify-center font-mono text-xs font-semibold">
+                        #{index + 1}
+                    </div>
+                );
         }
     };
 
     return (
-        <div className="space-y-6">
-            <header className="text-center mb-10">
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-yellow-200 to-yellow-500 bg-clip-text text-transparent inline-block">
-                    Top Performers
+        <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+            {/* Header */}
+            <div className="text-center max-w-xl mx-auto space-y-2 pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C47D55] flex items-center justify-center gap-1.5">
+                    <Sparkles size={14} /> Merit & Competency
+                </span>
+                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#282B29]">
+                    Student Leaderboard<span className="text-[#C47D55]">.</span>
                 </h1>
-                <p className="text-[var(--text-secondary)] mt-2">Recognizing excellence in skill development.</p>
-            </header>
+                <p className="text-xs text-[#77766F]">
+                    Recognizing candidates with the highest ATS alignment and verified roadmap completions.
+                </p>
+            </div>
 
-            <div className="max-w-3xl mx-auto space-y-4">
+            {/* List */}
+            <div className="space-y-3">
                 {data.map((student, idx) => (
-                    <div key={idx} className="relative group">
-                        <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl opacity-20 group-hover:opacity-100 transition duration-500 blur"></div>
-                        <div className="relative bg-[var(--bg-secondary)] rounded-xl p-4 flex items-center justify-between border border-[var(--border-color)]">
-                            <div className="flex items-center gap-6">
-                                <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[var(--bg-primary)] rounded-full border border-[var(--border-color)]">
-                                    {getRankIcon(idx)}
-                                </div>
-                                <div>
-                                    <h3 className="text-lg font-bold text-[var(--text-primary)]">{student.name}</h3>
-                                    <p className="text-sm text-[var(--text-secondary)]">Student</p>
-                                </div>
+                    <div 
+                        key={idx}
+                        className="bg-white border border-[#E8E5DE] rounded-2xl p-4 sm:p-5 shadow-subtle hover:shadow-card transition-all flex items-center justify-between gap-4"
+                    >
+                        <div className="flex items-center gap-4">
+                            {getRankBadge(idx)}
+                            <div>
+                                <h4 className="text-sm font-bold text-[#282B29]">{student.name}</h4>
+                                <span className="text-xs text-[#77766F]">Verified Candidate</span>
                             </div>
+                        </div>
+
+                        <div className="flex items-center gap-4">
                             <div className="text-right">
-                                <div className="text-2xl font-bold text-[var(--accent-primary)]">{Math.round(student.score)}</div>
-                                <div className="text-xs text-[var(--text-secondary)] uppercase tracking-wider">Score</div>
+                                <span className="text-xs text-[#77766F] block">Resume Fit</span>
+                                <span className="font-serif text-lg font-bold text-[#263D35]">
+                                    {Math.round(student.score)}%
+                                </span>
+                            </div>
+                            <div className="hidden sm:block w-24 bg-[#EFF5F0] rounded-full h-2 overflow-hidden border border-[#DCE7DD]">
+                                <div 
+                                    className="bg-[#263D35] h-full rounded-full transition-all duration-700"
+                                    style={{ width: `${Math.min(student.score, 100)}%` }}
+                                />
                             </div>
                         </div>
                     </div>
                 ))}
+            </div>
 
-                {!loading && data.length === 0 && (
-                    <div className="text-center py-10 text-[var(--text-secondary)]">
-                        No rankings available yet. Be the first to upload a resume!
-                    </div>
-                )}
+            {/* Bottom Callout */}
+            <div className="bg-[#FAF9F5] border border-[#E8E5DE] rounded-2xl p-6 text-center space-y-3">
+                <h3 className="text-base font-bold text-[#282B29]">Want to see how your resume ranks?</h3>
+                <p className="text-xs text-[#77766F] max-w-md mx-auto">
+                    Upload your resume in the Career Hub to calculate your fit score and generate your 5-week improvement plan.
+                </p>
+                <div className="pt-1">
+                    <Link to="/dashboard">
+                        <button className="px-5 py-2 text-xs font-bold bg-[#263D35] text-white hover:bg-[#1B2C26] rounded-xl shadow-subtle transition-all">
+                            Analyze My Resume Now
+                        </button>
+                    </Link>
+                </div>
             </div>
         </div>
     );

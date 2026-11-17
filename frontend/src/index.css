@@ -4,30 +4,42 @@
 
 @layer base {
   :root {
-    --bg-primary: #0f172a;
-    /* Slate 900 */
-    --bg-secondary: #1e293b;
-    /* Slate 800 */
-    --text-primary: #f8fafc;
-    /* Slate 50 */
-    --text-secondary: #94a3b8;
-    /* Slate 400 */
-    --accent-primary: #3b82f6;
-    /* Blue 500 */
-    --accent-hover: #2563eb;
-    /* Blue 600 */
-    --card-bg: #1e293b;
-    --border-color: #334155;
-    /* Slate 700 */
+    --bg-primary: #F7F6F2;
+    --bg-surface: #FFFFFF;
+    --bg-secondary: #E9E3D9;
+    --brand-primary: #263D35;
+    --brand-sage: #DCE7DD;
+    --brand-terracotta: #C47D55;
+    --text-primary: #282B29;
+    --text-secondary: #77766F;
+    --border-color: #E8E5DE;
   }
 
   body {
-    @apply bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased transition-colors duration-200;
+    background-color: #F7F6F2;
+    color: #282B29;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: #DCE7DD;
+    color: #263D35;
   }
 }
 
 @layer components {
-  .input-field {
-    @apply w-full px-4 py-2 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all;
+  .editorial-card {
+    @apply bg-white border border-[#E8E5DE] rounded-2xl shadow-subtle transition-all duration-200;
+  }
+
+  .editorial-pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
   }
 }

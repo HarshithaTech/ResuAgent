@@ -1,18 +1,23 @@
-import google.generativeai as genai
 import os
 from dotenv import load_dotenv
 import json
+from groq import Groq
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-genai.configure(api_key=GEMINI_API_KEY)
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 class ResumeParserAgent:
     def __init__(self):
-        self.model = genai.GenerativeModel('gemini-pro')
+        self.client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+        self.model = GROQ_MODEL
 
     async def parse_resume(self, text_content: str):
+        if not self.client:
+            print("⚠️ RESUME PARSER: GROQ_API_KEY not configured, using mock data")
+            return self._fallback_data()
+
         prompt = f"""
         You are an expert Resume Parser. Analyze the following resume text and extract structured data.
         Return the result as a valid JSON object with the following keys:
@@ -25,18 +30,32 @@ class ResumeParserAgent:
         Resume Text:
         {text_content}
         """
-        
+
         try:
-            response = self.model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
-            return json.loads(response.text)
+            completion = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": "You are an expert Resume Parser that outputs strictly valid JSON."},
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"}
+            )
+            raw_text = completion.choices[0].message.content
+            if "```json" in raw_text:
+                raw_text = raw_text.replace("```json", "").replace("```", "")
+            elif "```" in raw_text:
+                raw_text = raw_text.replace("```", "")
+            return json.loads(raw_text.strip())
         except Exception as e:
-            print(f"Error parsing resume: {e}")
-            # MOCK FALLBACK
+            print(f"Error parsing resume with Groq: {e}")
             print("⚠️ RESUME PARSER FALLBACK: Returning mock data")
-            return {
-                "skills": ["Python", "SQL", "Machine Learning", "Data Analysis", "FastAPI", "React"],
-                "experience_years": 2,
-                "education": ["B.Tech Computer Science"],
-                "projects": ["Agentic Resume Analyzer", "E-commerce Chatbot"],
-                "raw_text_summary": "Motivated software engineer with experience in Python full-stack development and AI agents."
-            }
+            return self._fallback_data()
+
+    def _fallback_data(self):
+        return {
+            "skills": ["Python", "SQL", "Machine Learning", "Data Analysis", "FastAPI", "React"],
+            "experience_years": 2,
+            "education": ["B.Tech Computer Science"],
+            "projects": ["Agentic Resume Analyzer", "E-commerce Chatbot"],
+            "raw_text_summary": "Motivated software engineer with experience in Python full-stack development and AI agents."
+        }

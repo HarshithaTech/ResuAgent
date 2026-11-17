@@ -2,10 +2,18 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-export function Card({ className, title, children }) {
+export function Card({ className, title, subtitle, action, children }) {
     return (
-        <div className={twMerge(clsx("bg-[var(--card-bg)] border border-[var(--border-color)] shadow-xl rounded-xl p-6 transition-all hover:shadow-2xl", className))}>
-            {title && <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6 border-b border-[var(--border-color)] pb-2">{title}</h3>}
+        <div className={twMerge(clsx("bg-white border border-[#E8E5DE] rounded-2xl shadow-subtle p-6 transition-all duration-200", className))}>
+            {(title || subtitle || action) && (
+                <div className="flex items-start justify-between mb-5 pb-4 border-b border-[#F0ECE4]">
+                    <div>
+                        {title && <h3 className="text-lg font-bold text-[#282B29] tracking-tight">{title}</h3>}
+                        {subtitle && <p className="text-xs text-[#77766F] mt-0.5">{subtitle}</p>}
+                    </div>
+                    {action && <div>{action}</div>}
+                </div>
+            )}
             {children}
         </div>
     );
