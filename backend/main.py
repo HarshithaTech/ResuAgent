@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from .routers import resume, admin
+from .routers import resume
 
 app = FastAPI(title="ResuAgent API - AI Career Roadmap & Job Description Matcher")
 
@@ -14,7 +14,6 @@ app.add_middleware(
 )
 
 app.include_router(resume.router)
-app.include_router(admin.router)
 
 @app.get("/")
 def read_root():

@@ -10,7 +10,7 @@ def run_tests():
     client = TestClient(app)
 
     # 1. Health check
-    print("\n[1/4] Testing Root Health Check (GET /)...")
+    print("\n[1/3] Testing Root Health Check (GET /)...")
     res = client.get("/")
     print(f"Status: {res.status_code}")
     print(f"Response: {res.json()}")
@@ -19,7 +19,7 @@ def run_tests():
     print("✅ Health check passed!")
 
     # 2. Upload Resume (POST /resume/upload)
-    print("\n[2/4] Testing Resume Upload (POST /resume/upload)...")
+    print("\n[2/3] Testing Resume Upload (POST /resume/upload)...")
     sample_resume = """
     Harshitha K S
     Full Stack Software Engineer
@@ -42,7 +42,7 @@ def run_tests():
     print("✅ Resume upload passed!")
 
     # 3. Targeted JD Matching & Roadmap (POST /resume/roadmap)
-    print("\n[3/4] Testing JD Alignment & 5-Week Roadmap (POST /resume/roadmap)...")
+    print("\n[3/3] Testing JD Alignment & 5-Week Roadmap (POST /resume/roadmap)...")
     sample_jd = """
     Senior Python & AI Engineer
     Responsibilities:
@@ -71,20 +71,8 @@ def run_tests():
     assert len(roadmap_data.get("top_resources", [])) > 0
     print("✅ 5-Week Roadmap & JD Alignment passed!")
 
-    # 4. Admin Dashboard & Leaderboard (GET /admin/dashboard)
-    print("\n[4/4] Testing Admin & Leaderboard Analytics (GET /admin/dashboard)...")
-    admin_res = client.get("/admin/dashboard")
-    print(f"Status: {admin_res.status_code}")
-    admin_data = admin_res.json()
-    print(f"Leaderboard Entries: {len(admin_data.get('leaderboard', []))}")
-    print(f"Skill Stats Entries: {len(admin_data.get('skill_stats', []))}")
-    assert admin_res.status_code == 200
-    assert len(admin_data["leaderboard"]) > 0
-    assert len(admin_data["skill_stats"]) > 0
-    print("✅ Admin & Leaderboard analytics passed!")
-
     print("\n==================================================")
-    print("   ALL TESTS PASSED! 100% SUCCESS WITHOUT DB!     ")
+    print("   ALL TESTS PASSED! ResuAgent is fully working.  ")
     print("==================================================")
 
 if __name__ == "__main__":

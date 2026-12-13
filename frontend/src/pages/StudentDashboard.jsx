@@ -883,43 +883,91 @@ export function StudentDashboard() {
                                     Curated Free Resources
                                 </h3>
                                 <p className="text-xs text-[#77766F] mt-0.5">
-                                    Hand-picked free documentation, courses, and tutorials targeting the missing skills required for {targetRole || "your role"}.
+                                    Dynamically retrieved and URL-verified free documentation, tutorials, and courses targeting the missing skills required for {targetRole || "your role"}.
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {resources.map((res, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={res.url && res.url.startsWith('http') ? res.url : `https://www.google.com/search?q=${encodeURIComponent(res.name + ' ' + (res.type || ''))}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="p-5 rounded-2xl bg-white border border-[#E8E5DE] hover:border-[#263D35] shadow-subtle hover:shadow-card transition-all group flex flex-col justify-between"
-                                    >
-                                        <div className="space-y-2.5">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <span className="text-[11px] font-bold text-[#263D35] px-2.5 py-1 bg-[#EFF5F0] border border-[#DCE7DD] rounded-full uppercase tracking-wider font-mono">
-                                                    {res.type || "Tutorial"}
-                                                </span>
-                                                <ExternalLink size={15} className="text-[#77766F] group-hover:text-[#263D35] transition-colors" />
-                                            </div>
-                                            <h5 className="font-bold text-base text-[#282B29] group-hover:text-[#263D35] transition-colors leading-snug">
-                                                {res.name}
-                                            </h5>
-                                        </div>
-                                        
-                                        <div className="pt-4 mt-4 border-t border-[#F0ECE4] flex items-center justify-between text-xs text-[#77766F]">
-                                            <span className="truncate max-w-[220px] sm:max-w-xs">{res.url || "Open Resource"}</span>
-                                            <span className="text-[#263D35] font-semibold flex items-center gap-1 group-hover:underline">
-                                                Visit Resource <ChevronRight size={13} />
-                                            </span>
-                                        </div>
-                                    </a>
-                                ))}
-                            </div>
+                            {resources.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {resources
+                                        .filter((res) => res?.url && /^https?:\/\//i.test(res.url))
+                                        .map((res, idx) => (
+                                            <a
+                                                key={res.url || idx}
+                                                href={res.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="p-5 rounded-2xl bg-white border border-[#E8E5DE] hover:border-[#263D35] shadow-subtle hover:shadow-card transition-all group flex flex-col justify-between"
+                                            >
+                                                <div className="space-y-3">
+                                                    {res.thumbnail && (
+                                                        <div className="w-full h-36 rounded-xl overflow-hidden bg-[#FAF9F5] border border-[#F0ECE4]">
+                                                            <img
+                                                                src={res.thumbnail}
+                                                                alt={res.name}
+                                                                loading="lazy"
+                                                                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                                                                onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className="text-[11px] font-bold text-[#263D35] px-2.5 py-1 bg-[#EFF5F0] border border-[#DCE7DD] rounded-full uppercase tracking-wider font-mono">
+                                                                {res.type || "Tutorial"}
+                                                            </span>
+                                                            {res.platform && (
+                                                                <span className="text-[11px] font-semibold text-[#77766F] px-2.5 py-1 bg-[#FAF9F5] border border-[#E8E5DE] rounded-full">
+                                                                    {res.platform}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <ExternalLink size={15} className="text-[#77766F] group-hover:text-[#263D35] transition-colors flex-shrink-0 mt-1" />
+                                                    </div>
+
+                                                    <h5 className="font-bold text-base text-[#282B29] group-hover:text-[#263D35] transition-colors leading-snug">
+                                                        {res.name}
+                                                    </h5>
+
+                                                    {res.description && (
+                                                        <p className="text-xs text-[#77766F] leading-relaxed line-clamp-3">
+                                                            {res.description}
+                                                        </p>
+                                                    )}
+
+                                                    {res.skill && (
+                                                        <div className="pt-0.5">
+                                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C47D55] bg-[#FAF1EC] border border-[#F0D8CC] px-2.5 py-0.5 rounded-md">
+                                                                Skill: {res.skill}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <div className="pt-4 mt-4 border-t border-[#F0ECE4] flex items-center justify-between gap-2 text-xs text-[#77766F]">
+                                                    <span className="truncate max-w-[210px] sm:max-w-xs font-mono text-[11px]">{res.url}</span>
+                                                    <span className="text-[#263D35] font-semibold flex items-center gap-1 group-hover:underline whitespace-nowrap">
+                                                        Visit Resource <ChevronRight size={13} />
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        ))}
+                                </div>
+                            ) : (
+                                <div className="p-8 rounded-2xl bg-white border border-[#E8E5DE] text-center space-y-2">
+                                    <AlertCircle size={24} className="text-[#C47D55] mx-auto" />
+                                    <h4 className="text-sm font-bold text-[#282B29]">
+                                        No Verified Resources Available Right Now
+                                    </h4>
+                                    <p className="text-xs text-[#77766F] max-w-md mx-auto leading-relaxed">
+                                        {roadmap?.resources_message ||
+                                            "We could not verify live external learning links at this moment. Please check your internet connection or try analyzing again."}
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="p-4 bg-[#FAF9F5] rounded-xl border border-[#EFECE6] text-xs text-[#77766F] text-center">
-                                All curated resources are free to access and verified for industry relevance.
+                                All listed resources are free, dynamically retrieved from trusted platforms, and checked for link availability.
                             </div>
                         </div>
                     )}

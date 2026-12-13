@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Button } from './Button';
-import { Compass, Trophy, BarChart3, Sparkles, ArrowRight } from 'lucide-react';
+import { Compass, Sparkles, ArrowRight } from 'lucide-react';
 
 export function Layout() {
     const location = useLocation();
@@ -47,28 +47,6 @@ export function Layout() {
                                         <Compass size={15} /> Career Hub
                                     </button>
                                 </Link>
-                                <Link to="/leaderboard">
-                                    <button 
-                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
-                                            isActive('/leaderboard') 
-                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
-                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
-                                        }`}
-                                    >
-                                        <Trophy size={15} /> Leaderboard
-                                    </button>
-                                </Link>
-                                <Link to="/admin">
-                                    <button 
-                                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
-                                            isActive('/admin') 
-                                                ? 'bg-[#E9E3D9] text-[#263D35] font-semibold' 
-                                                : 'text-[#77766F] hover:text-[#282B29] hover:bg-[#EFECE6]'
-                                        }`}
-                                    >
-                                        <BarChart3 size={15} /> Intelligence Console
-                                    </button>
-                                </Link>
                             </div>
                         </div>
 
@@ -87,8 +65,6 @@ export function Layout() {
                 <div className="md:hidden flex items-center justify-around py-2 border-t border-[#E8E5DE] bg-[#F7F6F2] text-xs">
                     <Link to="/" className={`px-2 py-1 ${isActive('/') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Home</Link>
                     <Link to="/dashboard" className={`px-2 py-1 ${isActive('/dashboard') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Career Hub</Link>
-                    <Link to="/leaderboard" className={`px-2 py-1 ${isActive('/leaderboard') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Leaderboard</Link>
-                    <Link to="/admin" className={`px-2 py-1 ${isActive('/admin') ? 'text-[#263D35] font-bold' : 'text-[#77766F]'}`}>Console</Link>
                 </div>
             </nav>
 

@@ -176,7 +176,7 @@ ResuAgent utilizes a modern, stateless full-stack architecture that maximizes th
 - **Tailwind CSS 3.4.17**: Utility-first CSS framework configured with custom Warm Editorial design tokens (`#F7F6F2`, `#263D35`, `#DCE7DD`, `#E9E3D9`, `#C47D55`).
 - **Lucide React (v0.344.0)**: Clean, accessible SVG iconography maintaining consistent stroke width and visual rhythm.
 - **Axios (v1.6.7)**: Promise-based HTTP client for asynchronous communication with backend endpoints.
-- **React Router DOM (v6.22.3)**: Declarative client-side routing for seamless page navigation (`/`, `/dashboard`, `/leaderboard`, `/admin`).
+- **React Router DOM (v6.22.3)**: Declarative client-side routing for seamless page navigation (`/`, `/dashboard`).
 
 ### Backend Architecture
 - **FastAPI (0.110+)**: High-performance, asynchronous web framework built on Starlette and Pydantic, providing native async/await request handling and auto-generated OpenAPI documentation.
@@ -218,13 +218,11 @@ graph TD
         UI["React 18 SPA (Vite)"]
         UI -->|"1. Upload Resume (Multipart)"| PostUpload["POST /resume/upload"]
         UI -->|"2. Submit Target JD (JSON)"| PostRoadmap["POST /resume/roadmap"]
-        UI -->|"3. Fetch Analytics"| GetAdmin["GET /admin/dashboard"]
     end
 
     subgraph Gateway["API Gateway Layer (FastAPI)"]
         PostUpload --> RouteUpload["resume.py :: upload_resume()"]
         PostRoadmap --> RouteRoadmap["resume.py :: generate_roadmap_post()"]
-        GetAdmin --> RouteAdmin["admin.py :: get_dashboard_stats()"]
     end
 
     subgraph Agents["Agentic Processing Layer"]
@@ -233,7 +231,6 @@ graph TD
         ParserAgent -->|"Extracted Profile"| ScorerAgent["SkillScoringAgent"]
         
         RouteRoadmap -->|"Candidate Skills + JD"| PlannerAgent["RoadmapPlannerAgent"]
-        RouteAdmin -->|"Stateless Payload"| AdminStats["Cohort Analytics Engine"]
     end
 
     subgraph LLM["AI Hardware Acceleration Layer"]
@@ -348,8 +345,16 @@ The curriculum follows a 5-week pedagogical progression:
 - **Week 4: DevOps, Cloud & CI/CD**: Containerization (Docker), deployment, and cloud infrastructure.
 - **Week 5: Capstone Project & Portfolio**: End-to-end production application demonstrating the newly acquired skills.
 
-### H. Curated Resource Recommendation Engine
-The engine pairs identified skill deficits with verified, free learning resources spanning official documentation, interactive tutorials, video series, and architectural guides (e.g., FreeCodeCamp, DevDocs, MDN, Docker Docs, System Design Primer).
+### H. Dynamic & URL-Verified Resource Recommendation Engine
+Rather than relying on the LLM to invent URLs from memory, ResuAgent uses a multi-stage retrieval, validation, and curation pipeline:
+1. **Role-Aware Query Generation**: Groq LLM generates concise, target-role-tailored search queries for each missing skill.
+2. **Multi-Platform Retrieval (`ResourceRetriever`)**: Concurrently queries official and permitted public interfaces:
+   - **YouTube Data API v3** (`search`, `videos.list`, `playlists.list`) for public educational videos and playlists with thumbnails and reputable channel prioritization.
+   - **Microsoft Learn Search API** for official modules, learning paths, and documentation.
+   - **PyPI & npm Registry APIs** for dynamic discovery of official framework documentation (e.g., FastAPI, LangChain, PyTorch, React).
+   - **W3Schools Sitemap**, **freeCodeCamp RSS**, **MDN Web Docs Search API**, **DEV.to Public API**, **GitHub Search API**, and optional **Tavily / Serper** web search APIs.
+3. **URL Validation & Filtering (`URLValidator`)**: Deduplicates canonical URLs, filters out generic homepages and paid/subscription domains, verifies YouTube availability via API status and oEmbed, and performs redirect-aware HTTP checks with soft-404 detection and anti-bot (`403`/`429`) tolerance.
+4. **LLM-Grounded Curation**: Groq LLM categorizes (`Video`, `Playlist`, `Documentation`, `Tutorial`, `Course`), ranks, and writes concise descriptions for **only** the verified retrieved candidates—never fabricating or altering URLs. If fewer than 5 verified links are available, only verified links are returned.
 
 ---
 
@@ -381,11 +386,24 @@ The roadmap generator prompt enforces strict JSON formatting:
   ],
   "top_resources": [
     {
-      "name": "Docker Official Documentation",
+      "name": "FastAPI Official Documentation",
+      "platform": "FastAPI Official Docs",
       "type": "Documentation",
-      "url": "https://docs.docker.com/get-started/"
+      "skill": "FastAPI",
+      "description": "Comprehensive docs introducing FastAPI's async API design and REST endpoint creation.",
+      "url": "https://fastapi.tiangolo.com/"
+    },
+    {
+      "name": "Python Machine Learning Tutorial (Data Science)",
+      "platform": "YouTube (Programming with Mosh)",
+      "type": "Video",
+      "skill": "Machine Learning",
+      "description": "Hands-on video walkthrough introducing practical ML concepts in Python.",
+      "url": "https://www.youtube.com/watch?v=7eh4d6sabA0",
+      "thumbnail": "https://i.ytimg.com/vi/7eh4d6sabA0/mqdefault.jpg"
     }
-  ]
+  ],
+  "resources_message": ""
 }
 ```
 
@@ -539,11 +557,24 @@ graph LR
   ],
   "top_resources": [
     {
-      "name": "Docker Official Documentation",
+      "name": "FastAPI Official Documentation",
+      "platform": "FastAPI Official Docs",
       "type": "Documentation",
-      "url": "https://docs.docker.com/get-started/"
+      "skill": "FastAPI",
+      "description": "Comprehensive docs introducing FastAPI's async API design and REST endpoint creation.",
+      "url": "https://fastapi.tiangolo.com/"
+    },
+    {
+      "name": "Python Machine Learning Tutorial (Data Science)",
+      "platform": "YouTube (Programming with Mosh)",
+      "type": "Video",
+      "skill": "Machine Learning",
+      "description": "Hands-on video walkthrough introducing practical ML concepts in Python.",
+      "url": "https://www.youtube.com/watch?v=7eh4d6sabA0",
+      "thumbnail": "https://i.ytimg.com/vi/7eh4d6sabA0/mqdefault.jpg"
     }
-  ]
+  ],
+  "resources_message": ""
 }
 ```
 
@@ -618,19 +649,26 @@ career-roadmap-generator/
 ├── run.py                         # Backend entrypoint (uvicorn launcher)
 ├── verify_system.py               # In-memory test suite verifying all endpoints
 ├── list_models.py                 # Utility script to inspect available Groq models
-├── .env                           # Root environment configuration (GROQ_API_KEY, GROQ_MODEL)
+├── .env                           # Root environment configuration (GROQ_API_KEY, GROQ_MODEL, YOUTUBE_API_KEY)
 ├── .gitignore                     # Git ignore specifications
 │
 ├── backend/
 │   ├── .env                       # Backend environment variables
-│   ├── requirements.txt           # Python dependencies (FastAPI, uvicorn, groq, pypdf, pydantic)
+│   ├── requirements.txt           # Python dependencies (FastAPI, uvicorn, groq, pypdf, pydantic, httpx)
 │   ├── runtime.txt                # Python runtime specification (python-3.10.12)
 │   ├── main.py                    # FastAPI application initialization & middleware
 │   │
 │   ├── agents/                    # Agentic AI & Processing Engine
 │   │   ├── resume_parser.py       # Groq LPU entity extraction module
 │   │   ├── skill_scorer.py        # Deterministic heuristic scoring engine
-│   │   └── roadmap_planner.py     # ATS alignment & 5-week progressive curriculum engine
+│   │   └── roadmap_planner.py     # ATS alignment, 5-week curriculum & grounded resource curation
+│   │
+│   ├── services/                  # Dynamic Resource Retrieval & Link Verification
+│   │   ├── resource_retriever.py  # Multi-platform search (YouTube Data API v3, MS Learn, W3Schools, PyPI/npm, MDN, FCC, GitHub)
+│   │   └── url_validator.py       # Async URL syntax, redirect, soft-404 & YouTube availability checks
+│   │
+│   ├── tests/
+│   │   └── test_resource_recommendation.py # Unit & integration tests for retrieval and validation
 │   │
 │   └── routers/                   # API Route Controllers
 │       ├── resume.py              # In-memory resume upload & roadmap endpoints
@@ -679,7 +717,9 @@ career-roadmap-generator/
 ### Prerequisites
 - **Python**: Version 3.10 or higher
 - **Node.js**: Version 18.0 or higher (with npm)
-- **Groq API Key**: Free tier API key from [Groq Console](https://console.groq.com)
+- **Groq API Key**: Free tier API key from [Groq Console](https://console.groq.com) (`GROQ_API_KEY`)
+- **YouTube Data API v3 Key**: Google Cloud Console key (`YOUTUBE_API_KEY`) for live YouTube video/playlist retrieval and availability checks
+- **Optional Search Keys**: `TAVILY_API_KEY`, `SERPER_API_KEY`, or `GITHUB_TOKEN` for expanded web search and higher GitHub rate limits
 
 ### 1-Click Launch (Windows)
 Double-click [start.bat](file:///c:/Users/HARSHITHA%20K%20S/Desktop/harshitha_internship-proj/career-roadmap-generator/start.bat) from the project root. It will:
@@ -769,7 +809,7 @@ Skill Stats Entries: 6
 
 ### Current Limitations
 1. **Scanned PDF OCR**: Resumes consisting entirely of raster images require embedded text layers. Optical Character Recognition (Tesseract OCR) is planned for future releases.
-2. **Static Resource Catalog**: While resources are curated and verified, automated web-scraping for real-time link validation can further enhance catalog freshness.
+2. **External API Quotas**: YouTube Data API v3 and unauthenticated GitHub Search API requests are subject to provider rate/quota limits. Platforms without a public unauthenticated search API (such as GeeksforGeeks) require an optional web search API key (`TAVILY_API_KEY` or `SERPER_API_KEY`).
 
 ### Future Enhancements
 - **Interactive Progress Check-Offs**: Enabling candidates to mark weekly roadmap milestones complete with browser local storage persistence.
